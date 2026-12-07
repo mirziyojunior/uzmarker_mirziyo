@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UzMarket - Zamonaviy Onlayn Do'kon</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--light); color: var(--dark); line-height: 1.6; }
+        header { background-color: #fff; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; }
+        .navbar { max-width: 1200px; margin: 0 auto; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+        .logo { font-size: 1.6rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+        .logo span { color: var(--dark); }
+        .search-bar { flex: 1; max-width: 500px; display: flex; }
+        .search-bar input { width: 100%; padding: 0.6rem 1rem; border: 2px solid var(--border); border-radius: 8px 0 0 8px; outline: none; }
+        .search-bar button { padding: 0.6rem 1.2rem; background: var(--primary); color: #fff; border: none; border-radius: 0 8px 8px 0; cursor: pointer; font-weight: 600; }
+        .cart-btn { background: var(--light); border: 2px solid var(--border); padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        .cart-count { background: var(--primary); color: #fff; font-size: 0.8rem; padding: 0.1rem 0.5rem; border-radius: 999px; }
+        .hero { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: #fff; padding: 3.5rem 1.5rem; text-align: center; margin-bottom: 2rem; }
+        .hero h1 { font-size: 2.2rem; margin-bottom: 1rem; }
+        .hero p { opacity: 0.9; margin-bottom: 1.5rem; }
+        .hero-btn { background: var(--secondary); color: #fff; padding: 0.8rem 2rem; border-radius: 8px; font-weight: 700; text-decoration: none; display: inline-block; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+        .categories { display: flex; gap: 0.8rem; margin-bottom: 2rem; overflow-x: auto; padding-bottom: 0.5rem; }
+        .cat-btn { padding: 0.6rem 1.2rem; background: #fff; border: 1px solid var(--border); border-radius: 20px; cursor: pointer; font-weight: 600; color: var(--gray); white-space: nowrap; }
+        .cat-btn.active, .cat-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+        .product-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+        .product-img { width: 100%; height: 200px; object-fit: contain; background: #fff; padding: 10px; }
+        .product-info { padding: 1.2rem; display: flex; flex-direction: column; flex: 1; border-top: 1px solid var(--border); }
+        .product-cat { font-size: 0.8rem; color: var(--primary); font-weight: 600; text-transform: uppercase; margin-bottom: 0.3rem; }
+        .product-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .product-desc { font-size: 0.9rem; color: var(--gray); margin-bottom: 1rem; flex: 1; }
+        .product-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .product-price { font-size: 1.1rem; font-weight: 800; }
+        .add-to-cart { background: var(--primary); color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .modal-overlay, .order-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; z-index: 1000; }
+        .modal-overlay.active { display: flex; justify-content: flex-end; }
+        .order-modal.active { display: flex; justify-content: center; align-items: center; padding: 1rem; }
+        .cart-sidebar { background: #fff; width: 100%; max-width: 400px; height: 100%; display: flex; flex-direction: column; padding: 1.5rem; }
+        .cart-header, .order-box-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 1rem 0; }
+        .cart-item { display: flex; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--border); align-items: center; }
+        .cart-item img { width: 55px; height: 55px; border-radius: 8px; object-fit: contain; background: #fff; }
+        .qty-controls { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; }
+        .qty-btn { width: 25px; height: 25px; border: 1px solid var(--border); background: var(--light); border-radius: 4px; cursor: pointer; }
+        .total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; margin: 1rem 0; }
+        .checkout-btn { width: 100%; padding: 0.9rem; background: var(--secondary); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+        .order-box { background: #fff; padding: 2rem; border-radius: 12px; width: 100%; max-width: 420px; }
+        .form-group { margin: 1rem 0; }
+        .form-group label { display: block; margin-bottom: 0.3rem; font-weight: 600; }
+        .form-group input, .form-group textarea { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 8px; }
+        footer { background: var(--dark); color: #fff; text-align: center; padding: 2rem; margin-top: 3rem; }
+        @media (max-width: 768px) { .navbar { flex-wrap: wrap; } .search-bar { order: 3; max-width: 100%; width: 100%; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <a href="#" class="logo">🛒 Uz<span>Market</span></a>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Mahsulot qidirish...">
+                <button onclick="filterProducts()">Qidirish</button>
+            </div>
+            <button class="cart-btn" onclick="toggleCart()">
+                🛍️ Savatcha <span class="cart-count" id="cartCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Eng sifatli mahsulotlar — hamyonbop narxlarda!</h1>
+        <p>O'zbekiston bo'ylab tezkor yetkazib berish xizmati.</p>
+        <a href="#productsSection" class="hero-btn">Xaridni boshlash</a>
+    </section>
+
+    <main class="container" id="productsSection">
+        <div class="categories">
+            <button class="cat-btn active" onclick="selectCategory('all', this)">Barchasi</button>
+            <button class="cat-btn" onclick="selectCategory('Elektronika', this)">Elektronika</button>
+            <button class="cat-btn" onclick="selectCategory('Kiyim-kechak', this)">Kiyim-kechak</button>
+            <button class="cat-btn" onclick="selectCategory('Aksessuarlar', this)">Aksessuarlar</button>
+            <button class="cat-btn" onclick="selectCategory('Uy-rozgor', this)">Uy-ro'zg'or</button>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </main>
+
+    <div class="modal-overlay" id="cartOverlay" onclick="if(event.target===this) toggleCart()">
+        <div class="cart-sidebar">
+            <div class="cart-header">
+                <h3>Sizning savatchangiz</h3>
+                <button class="close-btn" onclick="toggleCart()">×</button>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div>
+                <div class="total-row">
+                    <span>Jami:</span>
+                    <span id="cartTotal">0 so'm</span>
+                </div>
+                <button class="checkout-btn" onclick="openOrderModal()">Buyurtmani rasmiylashtirish</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="order-modal" id="orderModal">
+        <div class="order-box">
+            <div class="order-box-header">
+                <h3>Buyurtma berish</h3>
+                <button class="close-btn" onclick="closeOrderModal()">×</button>
+            </div>
+            <form onsubmit="submitOrder(event)">
+                <div class="form-group">
+                    <label>Ismingiz</label>
+                    <input type="text" id="custName" required placeholder="Masalan: Sardor">
+                </div>
+                <div class="form-group">
+                    <label>Telefon raqamingiz</label>
+                    <input type="tel" id="custPhone" required placeholder="+998 90 123 45 67">
+                </div>
+                <div class="form-group">
+                    <label>Manzilingiz</label>
+                    <textarea id="custAddress" rows="2" required placeholder="Shahar, tuman, ko'cha..."></textarea>
+                </div>
+                <button type="submit" class="checkout-btn">Tasdiqlash va yuborish</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 UzMarket. Barcha huquqlar himoyalangan. Aloqa: +998 (77) 089-77-47</p>
+    </footer>
+    <script>
+        const products = [
+            { id: 1, title: "Simsiz Quloqchin Pro", category: "Elektronika", price: 350000, desc: "Shovqinni bosuvchi tizim va 24 soatlik batareya.", img: "https://asset.openshop.uz/uploads/products/photos/202610/gJkSFxop8R30NdfkjXYGW18xmehkr2Wn.png" },
+            { id: 2, title: "Smart Soat Ultra 2", category: "Elektronika", price: 620000, desc: "Suv o'tkazmaydigan korpus va yurak urishi o'lchagich.", img: "https://castore.uz/upload/iblock/c7e/zzrmfof0g8ay8d0hzsf8w4avoy5bfx8p/smart-chasy-apple-watch-ultra-2-gps-cellular-49mm-black-titanium-with-dark-green-alpine-loop.png" },
+            { id: 3, title: "Sport Krossovkasi", category: "Kiyim-kechak", price: 480000, desc: "Yengil va nafas oluvchi matodan tayyorlangan.", img: "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcSkdwNOdpm1BVkJ8uebsa36S48DpHguUVG8Lab2O-gNQs5vH0gl" },
+            { id: 4, title: "Charm Ryukzak", category: "Aksessuarlar", price: 390000, desc: "Noutbuk uchun maxsus himoyalangan bo'lmali sumka.", img: "https://static.zara.net/assets/public/c605/ab1e/baa34f2b8057/dd5f4da6e8fb/13212620800-e1/13212620800-e1.jpg?ts=1784110998216&w=792&f=auto" },
+            { id: 5, title: "Qahva Tayyorlagich", category: "Uy-rozgor", price: 1250000, desc: "Uyda mazali espresso tayyorlash uchun ixcham mashina.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1r0M5N6C-jbjL-n4ugrQ-YR9bXfZEWpaxgx6ZzQx9sA&s" },
+            { id: 6, title: "Quyosh Ko'zoynagi", category: "Aksessuarlar", price: 180000, desc: "UV400 himoyali klassik uslubdagi ko'zoynak.", img: "https://asset.openshop.uz/uploads/products/photos/202511/SJPAloL4l2IMn2wdCvMKGcMPKKic7QsI.jpg" }
+        ];
+
+        let cart = [];
+        let currentCategory = 'all';
+
+        function formatPrice(p) { return p.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm"; }
+
+        function renderProducts(items) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = items.length ? '' : '<p>Mahsulot topilmadi.</p>';
+            items.forEach(p => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <img src="${p.img}" class="product-img" alt="${p.title}">
+                        <div class="product-info">
+                            <div class="product-cat">${p.category}</div>
+                            <div class="product-title">${p.title}</div>
+                            <div class="product-desc">${p.desc}</div>
+                            <div class="product-bottom">
+                                <div class="product-price">${formatPrice(p.price)}</div>
+                                <button class="add-to-cart" onclick="addToCart(${p.id})">+ Savatga</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function selectCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterProducts();
+        }
+
+        function filterProducts() {
+            const txt = document.getElementById('searchInput').value.toLowerCase();
+            const res = products.filter(p => (currentCategory === 'all' || p.category === currentCategory) && p.title.toLowerCase().includes(txt));
+            renderProducts(res);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', filterProducts);
+
+        function addToCart(id) {
+            const item = cart.find(i => i.id === id);
+            if (item) item.qty++;
+            else cart.push({ ...products.find(p => p.id === id), qty: 1 });
+            updateCartUI();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cartCount').innerText = cart.reduce((s, i) => s + i.qty, 0);
+            const list = document.getElementById('cartItems');
+            list.innerHTML = cart.length ? '' : '<p style="text-align:center;color:#64748b;margin-top:2rem;">Savatcha bo\'sh</p>';
+            let sum = 0;
+            cart.forEach(i => {
+                sum += i.price * i.qty;
+                list.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${i.img}" alt="${i.title}">
+                        <div style="flex:1">
+                            <b>${i.title}</b>
+                            <div style="color:#2563eb;font-weight:700">${formatPrice(i.price)}</div>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="changeQty(${i.id}, -1)">-</button>
+                                <span>${i.qty}</span>
+                                <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            document.getElementById('cartTotal').innerText = formatPrice(sum);
+        }
+
+        function toggleCart() { document.getElementById('cartOverlay').classList.toggle('active'); }
+        function openOrderModal() { if (!cart.length) return alert("Savatcha bo'sh!"); toggleCart(); document.getElementById('orderModal').classList.add('active'); }
+        function closeOrderModal() { document.getElementById('orderModal').classList.remove('active'); }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            alert(`Rahmat, ${document.getElementById('custName').value}! Buyurtmangiz qabul qilindi. Tez orada +998 (77) 089-77-47 raqamidan operatorimiz bog'lanadi.`);
+            cart = []; updateCartUI(); closeOrderModal(); e.target.reset();
+        }
+
+        renderProducts(products);
+        updateCartUI();
+    </script>
+</body>
+</html>
